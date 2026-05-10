@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wael OS - Final V6</title>
+    <style>
+        :root { --neon: #00f2ff; --purple: #bc13fe; --bg: #020617; --card: #0f172a; --green: #00ff88; --gold: #ffcc00; }
+        body { background: var(--bg); color: white; font-family: sans-serif; margin: 0; padding: 10px; padding-bottom: 30px; }
+
+        /* الرتبة المركزية */
+        .rank-monitor { border: 2px solid var(--neon); border-radius: 20px; padding: 15px; text-align: center; background: rgba(0,242,255,0.05); margin-bottom: 15px; position: sticky; top: 5px; z-index: 100; backdrop-filter: blur(10px); }
+        .rank-letter { font-size: 65px; font-weight: 900; color: var(--gold); margin: 0; }
+        .bar-bg { height: 12px; background: #1e293b; border-radius: 6px; margin: 10px 0; overflow: hidden; }
+        #fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--neon), var(--purple)); transition: 0.5s; }
+
+        /* المهام */
+        .tab-group { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; }
+        .tab-btn { background: #1e293b; border: none; color: #94a3b8; padding: 10px 15px; border-radius: 10px; flex: 1; white-space: nowrap; cursor: pointer; }
+        .tab-btn.active { background: rgba(0,242,255,0.1); color: var(--neon); border: 1px solid var(--neon); }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .card { background: var(--card); border-radius: 15px; padding: 15px; margin-bottom: 12px; border: 1px solid #1e293b; transition: 0.3s; }
+        .card.done { border-color: var(--green); opacity: 0.5; pointer-events: none; }
+        
+        .icon-box { background: rgba(255,255,255,0.05); height: 100px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 10px; }
+        
+        .btn-check { background: var(--neon); color: black; border: none; padding: 12px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; }
+        .card.done .btn-check { background: var(--green); color: white; }
+
+        .w-input { background: #000; border: 1px solid var(--neon); color: var(--neon); padding: 8px; width: 80px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <div class="rank-monitor">
+        <div style="font-size: 10px; color: var(--neon);">WAEL SYSTEM STATUS</div>
+        <div class="rank-letter" id="r-name">F</div>
+        <div id="lvl-txt" style="font-size: 14px; font-weight: bold;">LEVEL: 200 / 1000</div>
+        <div class="bar-bg"><div id="fill"></div></div>
+    </div>
+
+    <div class="tab-group">
+        <button class="tab-btn active" onclick="tab(event, 'body')">🏋️ الجسد</button>
+        <button class="tab-btn" onclick="tab(event, 'food')">🍎 التغذية</button>
+        <button class="tab-btn" onclick="tab(event, 'lang')">📚 اللغة</button>
+    </div>
+
+    <div id="body" class="section active">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <span>الوزن الحالي:</span> <input type="number" class="w-input" value="110"> KG
+        </div>
+        
+        <div class="card" id="m1">
+            <div class="icon-box">💪</div>
+            <b>تمرين ضغط (15 مرة)</b>
+            <button class="btn-check" onclick="complete(10, 'm1')">إتمام المهمة (+10)</button>
+        </div>
+        <div class="card" id="m2">
+            <div class="icon-box">🦵</div>
+            <b>تمارين سكوات (20 مرة)</b>
+            <button class="btn-check" onclick="complete(10, 'm2')">إتمام المهمة (+10)</button>
+        </div>
+        <div class="card" id="m3">
+            <div class="icon-box">🏃</div>
+            <b>مشي سريع (15 دقيقة)</b>
+            <button class="btn-check" onclick="complete(10, 'm3')">إتمام المهمة (+10)</button>
+        </div>
+    </div>
+
+    <div id="food" class="section">
+        <div class="card" id="f1">
+            <div class="icon-box">🍗</div>
+            <b>وجبة بروتين صحية</b>
+            <button class="btn-check" onclick="complete(10, 'f1')">شحن الطاقة (+10)</button>
+        </div>
+        <div class="card" id="f2">
+            <div class="icon-box">💧</div>
+            <b>شرب 2 لتر ماء</b>
+            <button class="btn-check" onclick="complete(10, 'f2')">ترطيب (+10)</button>
+        </div>
+    </div>
+
+    <div id="lang" class="section">
+        <div class="card" id="l1">
+            <div class="icon-box">📖</div>
+            <b>حفظ 5 كلمات إنجليزية</b>
+            <button class="btn-check" onclick="complete(10, 'l1')">تحميل (+10)</button>
+        </div>
+    </div>
+
+    <script>
+        let xp = 200;
+        const ranks = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
+
+        function complete(val, id) {
+            xp += val;
+            let c = document.getElementById(id);
+            c.classList.add('done');
+            c.querySelector('.btn-check').innerText = "تم بنجاح ✓";
+            
+            // صوت تنبيه مريح
+            new Audio('https://www.soundjay.com/buttons/sounds/button-16.mp3').play();
+            update();
+        }
+
+        function update() {
+            let idx = Math.floor(xp / 1000);
+            if (idx >= ranks.length) idx = ranks.length - 1;
+            document.getElementById('r-name').innerText = ranks[idx];
+            let xpInRank = xp % 1000;
+            document.getElementById('lvl-txt').innerText = "LEVEL: " + xpInRank + " / 1000";
+            document.getElementById('fill').style.width = (xpInRank/10) + "%";
+        }
+
+        function tab(e, id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            e.currentTarget.classList.add('active');
+        }
+        update();
+    </script>
+</body>
+</html>
